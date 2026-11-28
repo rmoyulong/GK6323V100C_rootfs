@@ -224,6 +224,7 @@ jobs:
 
           # 第一轮 chroot：基础包 + 系统配置
           sudo chroot /mnt/armbian_root /bin/bash -c "
+            set -e
             export DEBIAN_FRONTEND=noninteractive
 
             source /tmp/patch/base64_heredoc.sh
