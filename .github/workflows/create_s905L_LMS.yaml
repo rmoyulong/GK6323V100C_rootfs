@@ -231,14 +231,11 @@ jobs:
             # 3. 配置 DNS，否则 chroot 内 apt 无法解析域名
             sudo cp --dereference /etc/resolv.conf /mnt/armbian_root/etc/resolv.conf
 
-          # 第一轮 chroot：基础包 + 系统配置
-          sudo chroot /mnt/armbian_root /bin/bash -c "
+            # 第一轮 chroot：基础包 + 系统配置
+            cat > patch/chroot_step1.sh <<'EOF'
+            #!/bin/bash
             set -e
             export DEBIAN_FRONTEND=noninteractive
-            
-            sed --version | head -1
-            which sed
-            ls -l /bin/sed /usr/bin/sed 2>/dev/null
 
             source /tmp/patch/base64_heredoc.sh
             mkdir -p /etc/apt
@@ -249,6 +246,11 @@ jobs:
             rm -f /etc/apt/sources.list.d/*.list
             rm -f /etc/apt/sources.list.d/*.sources
             base64_heredoc list_src_apt | base64 -d | tee /etc/apt/sources.list > /dev/null
+
+            sed -i '/bullseye-backports/d' /etc/apt/sources.list
+            for f in /etc/apt/sources.list.d/*; do
+              [ -f "$f" ] && sed -i '/bullseye-backports/d' "$f"
+            done
 
             if grep -rq 'bullseye-backports' /etc/apt/ 2>/dev/null; then
                 echo "警告：仍存在 backports 源"
@@ -329,7 +331,11 @@ jobs:
             systemctl enable mnt-NAS.mount
             systemctl start mnt-NAS.mount
             systemctl enable NetworkManager-wait-online.service
-          "
+            EOF
+            
+            chmod +x patch/chroot_step1.sh
+            sudo cp patch/chroot_step1.sh /mnt/armbian_root/tmp/patch/
+            sudo chroot /mnt/armbian_root /bin/bash /tmp/patch/chroot_step1.sh 
 
           # 第二轮 chroot：安装 LMS
           sudo chroot /mnt/armbian_root /bin/bash -c "
