@@ -250,12 +250,6 @@ jobs:
             rm -f /etc/apt/sources.list.d/*.sources
             base64_heredoc list_src_apt | base64 -d | tee /etc/apt/sources.list > /dev/null
 
-            # 保险起见，再全局扫一遍并删除任何含 bullseye-backports 的行
-            sed -i '/bullseye-backports/d' /etc/apt/sources.list
-            for f in /etc/apt/sources.list.d/*; do
-              [ -f "$f" ] && sed -i '/bullseye-backports/d' "$f"
-            done
-
             # 1. 验证 backports 已清除
             if grep -rq 'bullseye-backports' /etc/apt/ 2>/dev/null; then
                 echo "警告：仍存在 backports 源"
@@ -274,10 +268,10 @@ jobs:
             
             # 4. 安装目标包
             apt-get install -y wget dos2unix net-tools cifs-utils ethtool screen alsa-utils alsa-tools sudo file mtools ffmpeg || {
-                echo "=== apt-get install 失败，尝试定位 ==="
-                dpkg --configure -a || true
-                apt-get -f install -y || true
+                echo "=== install 失败，当前非 ii 状态的包 ==="
                 dpkg -l | awk '$1!="ii"{print}'
+                echo "=== 尝试 dpkg --configure -a 看具体报错 ==="
+                dpkg --configure -a
                 exit 1
             }
 
