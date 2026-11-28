@@ -269,7 +269,13 @@ jobs:
             apt-get -f install -y || true
             
             # 4. 安装目标包
-            apt-get install -y wget dos2unix net-tools cifs-utils ethtool screen alsa-utils alsa-tools sudo file mtools ffmpeg
+            apt-get install -y wget dos2unix net-tools cifs-utils ethtool screen alsa-utils alsa-tools sudo file mtools ffmpeg || {
+                echo "=== apt-get install 失败，尝试定位 ==="
+                dpkg --configure -a || true
+                apt-get -f install -y || true
+                dpkg -l | awk '$1!="ii"{print}'
+                exit 1
+            }
 
             # 5. 安装后再收尾一次
             dpkg --configure -a || true
