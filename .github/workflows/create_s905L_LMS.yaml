@@ -34,8 +34,7 @@ jobs:
                 curl jq parted kpartx dosfstools e2fsprogs util-linux dos2unix \
                 qemu-user-binfmt
                 
-                ls -l /usr/bin/qemu-aarch64* 2>/dev/null
-                ls -l /usr/libexec/qemu-aarch64* 2>/dev/null
+                grep interpreter /proc/sys/fs/binfmt_misc/qemu-aarch64 2>/dev/null
 
       - name: 克隆相关源码仓库
         run: |
