@@ -219,8 +219,8 @@ jobs:
           
             #1. 确保 qemu 静态二进制已放入 chroot
             # 注意：必须用 qemu-aarch64-static（静态版），不能用动态版
-            sudo cp /usr/bin/qemu-aarch64 /mnt/armbian_root/usr/bin/qemu-aarch64-static
-            sudo chmod +x /mnt/armbian_root/usr/bin/qemu-aarch64-static
+            sudo cp /usr/bin/qemu-aarch64 /mnt/armbian_root/usr/bin/qemu-aarch64
+            sudo chmod +x /mnt/armbian_root/usr/bin/qemu-aarch64
 
             # 2. 挂载必要的伪文件系统
             sudo mount -t proc proc /mnt/armbian_root/proc
