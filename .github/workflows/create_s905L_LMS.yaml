@@ -250,7 +250,6 @@ jobs:
             rm -f /etc/apt/sources.list.d/*.sources
             base64_heredoc list_src_apt | base64 -d | tee /etc/apt/sources.list > /dev/null
 
-            # 1. 验证 backports 已清除
             if grep -rq 'bullseye-backports' /etc/apt/ 2>/dev/null; then
                 echo "警告：仍存在 backports 源"
                 grep -rn 'bullseye-backports' /etc/apt/
