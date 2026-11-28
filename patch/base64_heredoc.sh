@@ -203,8 +203,11 @@ read -r -d '' list_src_mount_NAS <<'EOF' || true
 Description=GIFS mount for NAS music
 After=network-online.target
 Wants=network-online.target
+Requires=network-online.target
+StartLimitIntervalSec=0
 
 [Mount]
+TimeoutSec=30
 What=//192.168.31.60/share_music/music
 Where=/mnt/NAS
 Type=cifs
