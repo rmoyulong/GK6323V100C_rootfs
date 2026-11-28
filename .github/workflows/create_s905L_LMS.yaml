@@ -235,6 +235,10 @@ jobs:
           sudo chroot /mnt/armbian_root /bin/bash -c "
             set -e
             export DEBIAN_FRONTEND=noninteractive
+            
+            sed --version | head -1
+            which sed
+            ls -l /bin/sed /usr/bin/sed 2>/dev/null
 
             source /tmp/patch/base64_heredoc.sh
             mkdir -p /etc/apt
