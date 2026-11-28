@@ -266,15 +266,14 @@ jobs:
 
             # 3. 先收尾上次遗留的半完成事务
             dpkg --configure -a || true
-            apt-get -f install -s
-            apt-get -f install -y
+            apt-get -f install -y || true
             
             # 4. 安装目标包
             apt-get install -y wget dos2unix net-tools cifs-utils ethtool screen alsa-utils alsa-tools sudo file mtools ffmpeg
 
             # 5. 安装后再收尾一次
             dpkg --configure -a || true
-            apt-get -f install -y
+            apt-get -f install -y || true
 
             # 6. 验证 13 个包是否全部到位  ← 写在这里
             for p in wget dos2unix net-tools cifs-utils ethtool screen alsa-utils alsa-tools sudo file mtools ffmpeg; do
