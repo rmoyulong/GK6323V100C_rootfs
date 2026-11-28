@@ -232,7 +232,7 @@ jobs:
             sudo cp --dereference /etc/resolv.conf /mnt/armbian_root/etc/resolv.conf
 
             # 第一轮 chroot：基础包 + 系统配置
-            cat > patch/chroot_step1.sh <<'EOF'
+            sudo cat > /mnt/armbian_root/tmp/patch/chroot_step1.sh <<'EOF'
             #!/bin/bash
             set -e
             export DEBIAN_FRONTEND=noninteractive
@@ -333,8 +333,7 @@ jobs:
             systemctl enable NetworkManager-wait-online.service
             EOF
             
-            chmod +x patch/chroot_step1.sh
-            sudo cp patch/chroot_step1.sh /mnt/armbian_root/tmp/patch/
+            sudo chmod +x /mnt/armbian_root/tmp/patch/chroot_step1.sh
             sudo chroot /mnt/armbian_root /bin/bash /tmp/patch/chroot_step1.sh 
 
           # 第二轮 chroot：安装 LMS
