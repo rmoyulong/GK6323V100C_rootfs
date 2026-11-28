@@ -311,7 +311,7 @@ jobs:
             chmod +x /etc/resize.sh
             #################建立启动后运行一次的脚本-结束################################################
 
-            base64_heredoc list_src_mount_NAS | base64 -d | tee /usr/lib/systemd/system/mnt-NAS.service > /dev/null
+            base64_heredoc list_src_mount_NAS | base64 -d | tee /etc/systemd/system/mnt-NAS.mount > /dev/null
           "
 
           # 第二轮 chroot：安装 LMS
