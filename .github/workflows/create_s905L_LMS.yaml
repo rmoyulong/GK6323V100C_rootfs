@@ -26,13 +26,19 @@ jobs:
 
       - name: 安装交叉编译链、QEMU 模拟器与镜像处理依赖
         run: |
-          sudo apt-get update
-          sudo apt-get install -y \
-              git build-essential gcc-aarch64-linux-gnu \
-              bison flex libssl-dev device-tree-compiler \
-              python3 python3-dev swig bc u-boot-tools \
-              curl jq parted kpartx dosfstools e2fsprogs util-linux dos2unix \
-              qemu-user qemu-user-binfmt
+            sudo apt-get update
+            sudo apt-get install -y \
+                git build-essential gcc-aarch64-linux-gnu \
+                bison flex libssl-dev device-tree-compiler \
+                python3 python3-dev swig bc u-boot-tools \
+                curl jq parted kpartx dosfstools e2fsprogs util-linux dos2unix \
+                qemu-user-static binfmt-support
+
+            # 确认 binfmt 已注册 aarch64
+            ls /proc/sys/fs/binfmt_misc/ | grep aarch64 || true
+
+            # 确认静态二进制存在
+            test -x /usr/bin/qemu-aarch64-static
 
       - name: 克隆相关源码仓库
         run: |
@@ -215,9 +221,6 @@ jobs:
             sudo cp -a /mnt/armbian_root/etc/resolv.conf /mnt/armbian_root/etc/resolv.conf.bak
           fi
           
-            # 宿主机上安装 qemu-user-static 和 binfmt-support（如果还没装）
-            sudo apt-get install -y qemu-user-static binfmt-support
-
             #1. 确保 qemu 静态二进制已放入 chroot
             # 注意：必须用 qemu-aarch64-static（静态版），不能用动态版
             sudo cp /usr/bin/qemu-aarch64-static /mnt/armbian_root/usr/bin/
