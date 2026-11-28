@@ -225,6 +225,8 @@ jobs:
           # 第一轮 chroot：基础包 + 系统配置
           sudo chroot /mnt/armbian_root /bin/bash -c "
             export DEBIAN_FRONTEND=noninteractive
+            #!/bin/bash
+            set -e
 
             source /tmp/patch/base64_heredoc.sh
             mkdir -p /etc/apt
@@ -242,18 +244,34 @@ jobs:
               [ -f "$f" ] && sed -i '/bullseye-backports/d' "$f"
             done
 
-            # 验证：下面这条命令应该没有任何输出
+            # 1. 验证 backports 已清除
             if grep -rq 'bullseye-backports' /etc/apt/ 2>/dev/null; then
                 echo "警告：仍存在 backports 源"
                 grep -rn 'bullseye-backports' /etc/apt/
+                exit 1
             else
                 echo "backports 源已全部清除"
             fi
 
+            # 2. 更新索引
             apt-get update
-            apt-get install -y wget dos2unix net-tools cifs-utils ethtool screen alsa-utils alsa-tools sudo file mtools locales ffmpeg
-            dpkg --configure -a
+
+            # 3. 先收尾上次遗留的半完成事务
+            dpkg --configure -a || true
+            apt-get -f install -s
             apt-get -f install -y
+
+            # 4. 安装目标包
+            apt-get install -y wget dos2unix net-tools cifs-utils ethtool screen alsa-utils alsa-tools sudo file mtools locales ffmpeg
+
+            # 5. 安装后再收尾一次
+            dpkg --configure -a || true
+            apt-get -f install -y
+
+            # 6. 验证 13 个包是否全部到位  ← 写在这里
+            for p in wget dos2unix net-tools cifs-utils ethtool screen alsa-utils alsa-tools sudo file mtools locales ffmpeg; do
+                dpkg -l "$p" 2>/dev/null | awk -v p="$p" '$1=="ii"{ok=1} END{if(ok) print p" OK"; else print p" MISSING"}'
+            done
 
             # 关键修改：清理 apt 缓存，释放空间给后续 LMS 安装
             apt-get clean
