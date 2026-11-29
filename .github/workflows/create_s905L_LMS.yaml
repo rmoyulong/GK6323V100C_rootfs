@@ -424,7 +424,8 @@ jobs:
 
           sudo mkdir -p /mnt/armbian_boot/extlinux
           base64_heredoc list_src_extlinux_s905 raw | base64 -d | sudo tee /mnt/armbian_boot/extlinux/extlinux.conf > /dev/null
-          base64_heredoc list_src_uEnv | base64 -d | sudo tee /mnt/armbian_boot/uEnv.txt > /dev/null          
+          base64_heredoc list_src_uEnv | base64 -d | sudo tee /mnt/armbian_boot/uEnv.txt > /dev/null
+          sync          
 
           #下面 sed 的匹配逻辑是：只处理以 APPEND(append) 开头的行（允许行首有空白），在该行内把 cma=32M 连同它前面的空白一起删掉。
           #如果 cma=32M 不在行尾，这样处理也不会留下多余空格。
