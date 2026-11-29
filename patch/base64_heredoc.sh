@@ -243,7 +243,7 @@ read -r -d '' list_src_mount_music  <<'EOF' || true
 
 # 等待 NAS 可达并挂载，最多重试 10 次，每次间隔 3 秒
 for i in $(seq 1 10); do
-    if mount -t cifs -o soft,guest,iocharset=utf8,vers=2.1,uid=0,gid=0,file_mode=0644,dir_mode=0755,rsize=1048576,wsize=1048576,cache=loose //192.168.31.60/share_music/music /mnt/NAS; then
+    if mount -t cifs -o soft,guest,iocharset=utf8,vers=3.0,uid=0,gid=0,file_mode=0644,dir_mode=0755,rsize=1048576,wsize=1048576,cache=loose //192.168.31.60/share_music/music /mnt/NAS; then
         echo "NAS mounted successfully on attempt $i"
         break
     fi
