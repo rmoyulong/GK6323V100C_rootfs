@@ -432,18 +432,16 @@ jobs:
           #如果 cma=32M 可能出现在多个位置，或者你想更保险可以用更精确的写法，只删 cma=32M 这个参数本身，并把连续空格压缩为一个:
           #sudo sed -i '/^[[:space:]]*APPEND/ { s/[[:space:]]\+cma=32M//; s/[[:space:]]\+/ /g }' /mnt/armbian_boot/extlinux/extlinux.conf
           ###############################################################
-          # 1. 删除 APPEND(append) 行中的 cma=32M（包括它前面的空格）
-          sudo sed -i '/^[[:space:]]*APPEND/ s/[[:space:]]*cma=32M//' /mnt/armbian_boot/extlinux/extlinux.conf
-          sudo sed -i '/^[[:space:]]*APPEND/ s/[[:space:]]*cma=32M//' /mnt/armbian_boot/uEnv.txt
-          
-          sudo sed -i '/^[[:space:]]*append/ s/[[:space:]]*cma=32M//' /mnt/armbian_boot/extlinux/extlinux.conf
-          sudo sed -i '/^[[:space:]]*append/ s/[[:space:]]*cma=32M//' /mnt/armbian_boot/uEnv.txt
-          # 2. 确认结果
-          grep -n 'APPEND' /mnt/armbian_boot/extlinux/extlinux.conf
-          grep -n 'APPEND' /mnt/armbian_boot/uEnv.txt
-          
-          grep -n 'append' /mnt/armbian_boot/extlinux/extlinux.conf
-          grep -n 'append' /mnt/armbian_boot/uEnv.txt          
+          # 1. 删除 APPEND/append 行中的 cma=32M（包括它前面的空格）
+          #    用 [Aa][Pp][Pp][Ee][Nn][Dd] 同时匹配大小写，一条 sed 顶两条
+          sudo sed -i '/^[[:space:]]*[Aa][Pp][Pp][Ee][Nn][Dd]/ s/[[:space:]]*cma=32M//' /mnt/armbian_boot/extlinux/extlinux.conf
+          sudo sed -i '/^[[:space:]]*[Aa][Pp][Pp][Ee][Nn][Dd]/ s/[[:space:]]*cma=32M//' /mnt/armbian_boot/uEnv.txt
+
+          # 2. 确认结果（-i 忽略大小写，|| true 保证找不到匹配时 CI 不失败）
+          echo "--- extlinux.conf APPEND/append ---"
+          grep -niE '^[[:space:]]*append' /mnt/armbian_boot/extlinux/extlinux.conf || true
+          echo "--- uEnv.txt APPEND/append ---"
+          grep -niE '^[[:space:]]*append' /mnt/armbian_boot/uEnv.txt || true
           ###############################################################
 
           echo "生成的 extlinux.conf 内容如下："
