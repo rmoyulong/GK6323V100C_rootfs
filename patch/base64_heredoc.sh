@@ -197,7 +197,7 @@ FDT=/dtb/amlogic/meson-gxl-s905x-p212.dtb
 APPEND=root=UUID=${ROOT_UUID} rootflags=data=writeback rw console=ttyAML0,115200n8 console=tty0 no_console_suspend consoleblank=0 fsck.fix=yes fsck.repair=yes net.ifnames=0 cma=32M
 EOF
 
-#自动挂载/mnt/NAS音乐文件  /etc/systemd/system/mnt-NAS.mount
+#自动挂载/mnt/NAS音乐文件mount服务  /etc/systemd/system/mnt-NAS.mount  #高级版用 bullseye版本放弃
 read -r -d '' list_src_mount_NAS <<'EOF' || true
 [Unit]
 Description=GIFS mount for NAS music
@@ -215,4 +215,44 @@ Options=soft,guest,iocharset=utf8,vers=2.1,uid=0,gid=0,file_mode=0644,dir_mode=0
 
 [Install]
 WantedBy=multi-user.target
+EOF
+
+#自动挂载/mnt/NAS音乐文件的服务service /usr/lib/systemd/system/mount_music.service
+read -r -d '' list_src_mount_service  <<'EOF' || true
+[Unit]
+Description=/etc/mount_music.sh Compatibility
+Documentation=Mount GIFS Script
+ConditionFileIsExecutable=/etc/mount_music.sh
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=forking
+ExecStart=/etc/mount_music.sh start
+TimeoutSec=0
+RemainAfterExit=yes
+GuessMainPID=no
+Restart=on-failure
+
+[Install]
+WantedBy=multi-user.target
+EOF
+
+#自动挂载/mnt/NAS音乐文件的脚本主体 /etc/mount_music.sh
+read -r -d '' list_src_mount_music  <<'EOF' || true
+#!/bin/bash
+
+sudo mount -t cifs -o soft,guest,iocharset=utf8,vers=2.1,uid=0,gid=0,file_mode=0644,dir_mode=0755,rsize=1048576,wsize=1048576,cache=loose //192.168.31.60/share_music/music /mnt/NAS
+
+amixer -c 1 scontrols
+amixer -c 1 set Speaker 100%
+amixer -c 1 set PCM 100%
+amixer -c 1 set Master 100%
+sudo alsactl store
+
+sudo systemctl stop squeezelite.service
+sudo systemctl start squeezelite.service
+
+exit 0
+
 EOF

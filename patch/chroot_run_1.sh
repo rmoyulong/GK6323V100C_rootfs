@@ -90,9 +90,3 @@ export DEBIAN_FRONTEND=noninteractive
     base64_heredoc list_src_resize_sh noecho | base64 -d | tee /etc/resize.sh > /dev/null
     chmod +x /etc/resize.sh
     #################建立启动后运行一次的脚本-结束################################################
-
-    base64_heredoc list_src_mount_NAS | base64 -d | tee /etc/systemd/system/mnt-NAS.mount > /dev/null
-    systemctl daemon-reload
-    systemctl enable mnt-NAS.mount
-    systemctl start mnt-NAS.mount
-    systemctl enable NetworkManager-wait-online.service

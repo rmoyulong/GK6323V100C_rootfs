@@ -114,9 +114,9 @@ jobs:
 
           IMG_URL=$(curl -sL "https://api.github.com/repos/rmoyulong/packages_lang_golang/releases?per_page=10" \
             | jq -r '.[] 
-              | select(.tag_name | test("backup_mini_bullseye"; "i"))   
+              | select(.tag_name | test("backup_latest_bullseye"; "i"))   
               | .assets[] 
-              | select(.name | test("Armbian_.*amlogic_s905_bullseye_6.1.33_.*\\.img\\.gz$"))
+              | select(.name | test("Armbian_.*amlogic_s905d_bullseye_6.1.38_.*\\.img\\.gz$"))
               | .browser_download_url' \
             | head -n 1)
 
@@ -287,10 +287,14 @@ jobs:
 
             rm -rf ./golang
             
-            #启用rc.local服务
-            cp /tmp/patch/rc.local /etc/rc.local
-            systemctl unmask rc
-            systemctl enable rc
+            #启用mount_music.service服务
+            base64_heredoc list_src_mount_service | base64 -d | tee /usr/lib/systemd/system/mount_music.service > /dev/null
+            systemctl enable mount_music.service
+            systemctl enable NetworkManager-wait-online.service
+            
+            #放置/etc/mount_music.sh
+            base64_heredoc list_src_mount_music | base64 -d | tee /etc/mount_music.sh > /dev/null
+
           "
 
           # 第三轮 chroot：拷贝高版本 squeezelite
