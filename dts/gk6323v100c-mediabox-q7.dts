@@ -1,7 +1,12 @@
 // SPDX-License-Identifier: GPL-2.0+
 /*
- * 国科微 GK6323V100C（整机型号 ChaoGe Z71A）板级设备树
+ * 国科微 GK6323V100C —— 数码视讯 MediaBox Q7（Sumavision Q7，1GiB + 8GB）板级设备树
  *   —— 1GiB 内存 + eMMC 速率 + USB2 PHY + SP805 看门狗 修正版
+ *
+ * 本文件就是本机（MediaBox Q7）的构建用设备树，产物 gk6323v100c-mediabox-q7.dtb。
+ * 仓库里另有一份 gk6323v100c-chaoge-z71a.dts —— 那是内核原作者那台 2GiB 开发板
+ * （朝歌 Z71A / EC-MA01）的参照版，仅留档、不参与构建。两份内容一致，只在
+ * memory@0 容量与 vdp 保留区上有差别。切勿把 2GiB 那份刷到本机（会整机复位）。
  *
  * 基线是「CRG 门控/复位版」，相对它共四处改动：
  *
