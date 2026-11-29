@@ -81,7 +81,7 @@ EOF
 #把zarm改成zstd压缩方式 /etc/default/armbian-zram-config
 read -r -d '' list_src_zarm <<'EOF' || true
             ENABLED=true
-            ZRAM_PERCENTAGE=120
+            ZRAM_PERCENTAGE=320
             MEM_LIMIT_PERCENTAGE=100
             ZRAM_MAX_DEVICES=4
             SWAP_ALGORITHM=zstd
@@ -100,7 +100,7 @@ EOF
 
 #设置zram的大小600M /etc/sysctl.d/97-zram-opt.conf
 read -r -d '' list_src_zram_opt <<'EOF' || true
-            vm.swappiness=150
+            vm.swappiness=10
             vm.watermark_boost_factor=0
             vm.watermark_scale_factor=125
             vm.page-cluster=0
@@ -140,7 +140,7 @@ read -r -d '' list_src_resize_sh <<'EOF' || true
             systemctl daemon-reload
 EOF
 
-#设置squeezelite的配置 /etc/default/squeezelite
+#设置squeezelite的配置 /etc/default/squeezelite   #/lib/aarch64-linux-gnu/libc.so.6
 read -r -d '' list_src_squeezelite <<'EOF' || true
             SL_NAME="Squeezelite"
             SL_SOUNDCARD="hw:1,0"
