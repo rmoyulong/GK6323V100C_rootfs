@@ -295,7 +295,7 @@ jobs:
             systemctl enable NetworkManager-wait-online.service
             
             #放置/etc/mount_music.sh
-            base64_heredoc list_src_mount_music | base64 -d | tee /etc/mount_music.sh > /dev/null
+            base64_heredoc list_src_mount_music raw | base64 -d | tee /etc/mount_music.sh > /dev/null
             chmod +x /etc/mount_music.sh
           "
           
