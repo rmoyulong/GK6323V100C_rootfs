@@ -296,7 +296,7 @@ jobs:
             cat /usr/lib/systemd/system/mount_music.service
             
             #放置/etc/mount_music.sh  有执行代码的 用printf 不能用base64_heredoc
-            base64_heredoc list_src_mount_music raw noecho | base64 -d | tee /usr/lib/systemd/system/mount_music.service > /dev/null
+            base64_heredoc list_src_mount_music raw noecho | base64 -d | tee /etc/mount_music.sh > /dev/null
             #printf '%s\n' "$list_src_mount_music" > /etc/mount_music.sh
             chmod +x /etc/mount_music.sh
             cat /etc/mount_music.sh
