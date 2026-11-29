@@ -424,4 +424,31 @@ ophub 等 GitHub 仓库在为 S905L/M 编译镜像时，针对北京联通等运
 你现在手头是想把这台联通 Q5 恢复成能看电视的安卓系统，还是准备在它上面折腾其他特定用途？告诉我你的最终目标，我可以帮你找最省事的实现路径。
 AI 回答可能包含错误。 了解详情
 
-==============================================================
+===============================================
+homeproxy 直连github不走代理  --- 直连列表
+github.com
+github.io
+githubusercontent.com
+githubassets.com
+github.blog
+github.dev
+github.community
+githubstatus.com
+github-cloud.s3.amazonaws.com
+github-production-release-asset-2e65be.s3.amazonaws.com
+github-production-user-asset-6210df.s3.amazonaws.com
+github-releases.githubusercontent.com
+objects.githubusercontent.com
+
+===================================================
+🏆 哪个 DNS 速度最快
+‌阿里云公共 DNS‌：首选 223.5.5.5，备用 223.6.6.6，实测平均延迟 13-25ms，节点覆盖全国，电商视频解析快。
+‌腾讯 DNSPod‌：首选 119.29.29.29，备用 182.254.116.116，游戏和直播场景延迟抖动低，腾讯系应用优化好。
+‌114DNS‌：首选 114.114.114.114，备用 114.114.115.115，老牌稳定，电信联通用户延迟常在 10ms 内。‌‌‌
+
+===============================================================
+git init
+git add .
+git commit -m ""
+git push origin master  ### git push origin main  ##git pull origin master #从github上下载并同步文件
+====================================================================
