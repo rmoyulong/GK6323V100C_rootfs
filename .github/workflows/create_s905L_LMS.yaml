@@ -286,6 +286,10 @@ jobs:
             fi
 
             rm -rf ./golang
+            
+            #启用rc.local服务
+            cp /tmp/patch/rc.local /etc/rc.local
+            systemctl enable rc
           "
 
           # 第三轮 chroot：拷贝高版本 squeezelite
@@ -309,7 +313,7 @@ jobs:
                 # 2. 定义下载目标目录和文件名
                 TARGET_DIR="/usr/local/bin"
                 # 修改为一个确认存在的新版本，例如：
-                TARBALL="squeezelite-2.0.0.1612-aarch64.tar.gz"
+                TARBALL="squeezelite-ffmpeg-2.0.0.1612-aarch64.tar.gz" 
                 # SourceForge 项目 lmsclients 的文件存放路径模式
                 DOWNLOAD_URL="https://sourceforge.net/projects/lmsclients/files/squeezelite/linux/${TARBALL}/download"
 
