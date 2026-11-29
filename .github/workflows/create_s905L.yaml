@@ -75,7 +75,7 @@ jobs:
             | jq -r '.[] 
               | select(.tag_name | test("backup_mini_bullseye"; "i"))   
               | .assets[] 
-              | select(.name | test("Armbian_.*amlogic_s905d_bullseye_6.1.105_.*\\.img\\.gz$"))
+              | select(.name | test("Armbian_.*amlogic_s905_bullseye_6.1.140_.*\\.img\\.gz$"))
               | .browser_download_url' \
             | head -n 1)
 
@@ -200,10 +200,27 @@ jobs:
           echo "检测到内核文件: $KERNEL_FILE, 内存盘文件: $INITRD_FILE, 根分区 UUID: $ROOT_UUID"
 
           sudo mkdir -p /mnt/armbian_boot/extlinux
-          #设置extlinuxl.confg 
           base64_heredoc list_src_extlinux_s905 raw | base64 -d | sudo tee /mnt/armbian_boot/extlinux/extlinux.conf > /dev/null
-          #设置uEnv.txt 
-          base64_heredoc list_src_uEnv | base64 -d | sudo tee /mnt/armbian_boot/uEnv.txt > /dev/null
+          base64_heredoc list_src_uEnv | base64 -d | sudo tee /mnt/armbian_boot/uEnv.txt > /dev/null          
+
+          #下面 sed 的匹配逻辑是：只处理以 APPEND(append) 开头的行（允许行首有空白），在该行内把 cma=32M 连同它前面的空白一起删掉。
+          #如果 cma=32M 不在行尾，这样处理也不会留下多余空格。
+          #如果 cma=32M 可能出现在多个位置，或者你想更保险可以用更精确的写法，只删 cma=32M 这个参数本身，并把连续空格压缩为一个:
+          #sudo sed -i '/^[[:space:]]*APPEND/ { s/[[:space:]]\+cma=32M//; s/[[:space:]]\+/ /g }' /mnt/armbian_boot/extlinux/extlinux.conf
+          ###############################################################
+          # 1. 删除 APPEND(append) 行中的 cma=32M（包括它前面的空格）
+          sudo sed -i '/^[[:space:]]*APPEND/ s/[[:space:]]*cma=32M//' /mnt/armbian_boot/extlinux/extlinux.conf
+          sudo sed -i '/^[[:space:]]*APPEND/ s/[[:space:]]*cma=32M//' /mnt/armbian_boot/uEnv.txt
+          
+          sudo sed -i '/^[[:space:]]*append/ s/[[:space:]]*cma=32M//' /mnt/armbian_boot/extlinux/extlinux.conf
+          sudo sed -i '/^[[:space:]]*append/ s/[[:space:]]*cma=32M//' /mnt/armbian_boot/uEnv.txt
+          # 2. 确认结果
+          grep -n 'APPEND' /mnt/armbian_boot/extlinux/extlinux.conf
+          grep -n 'APPEND' /mnt/armbian_boot/uEnv.txt
+          
+          grep -n 'append' /mnt/armbian_boot/extlinux/extlinux.conf
+          grep -n 'append' /mnt/armbian_boot/uEnv.txt          
+          ###############################################################
 
           echo "生成的 extlinux.conf 内容如下："
           echo 
