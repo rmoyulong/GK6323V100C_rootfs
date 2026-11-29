@@ -217,22 +217,21 @@ Options=soft,guest,iocharset=utf8,vers=2.1,uid=0,gid=0,file_mode=0644,dir_mode=0
 WantedBy=multi-user.target
 EOF
 
+#Type=forking 要求脚本启动后自己 fork 到后台并退出（父进程退出，子进程继续运行）。如果脚本是前台阻塞执行的（比如最后直接 mount 完就退出，或一直 sleep），那 Type=forking 就不匹配，systemd 会认为启动超时或失败。
+#oneshot 适合“运行完就结束”的脚本，RemainAfterExit=yes 让服务在脚本退出后仍显示为 active。用 forking 反而容易出问题。
 #自动挂载/mnt/NAS音乐文件的服务service /usr/lib/systemd/system/mount_music.service
 read -r -d '' list_src_mount_service  <<'EOF' || true
 [Unit]
-Description=/etc/mount_music.sh Compatibility
-Documentation=Mount GIFS Script
-ConditionFileIsExecutable=/etc/mount_music.sh
 After=network-online.target
 Wants=network-online.target
 
 [Service]
-Type=forking
-ExecStart=/etc/mount_music.sh start
-TimeoutSec=0
+Type=oneshot
 RemainAfterExit=yes
-GuessMainPID=no
+ExecStart=/etc/mount_music.sh
+TimeoutSec=120
 Restart=on-failure
+RestartSec=10
 
 [Install]
 WantedBy=multi-user.target
@@ -242,16 +241,31 @@ EOF
 read -r -d '' list_src_mount_music  <<'EOF' || true
 #!/bin/bash
 
-sudo mount -t cifs -o soft,guest,iocharset=utf8,vers=2.1,uid=0,gid=0,file_mode=0644,dir_mode=0755,rsize=1048576,wsize=1048576,cache=loose //192.168.31.60/share_music/music /mnt/NAS
+# 等待 NAS 可达并挂载，最多重试 10 次，每次间隔 3 秒
+for i in $(seq 1 10); do
+    if mount -t cifs -o soft,guest,iocharset=utf8,vers=2.1,uid=0,gid=0,file_mode=0644,dir_mode=0755,rsize=1048576,wsize=1048576,cache=loose //192.168.31.60/share_music/music /mnt/NAS; then
+        echo "NAS mounted successfully on attempt $i"
+        break
+    fi
+    echo "Mount attempt $i failed, retrying in 3s..."
+    sleep 3
+done
 
+# 检查是否真的挂上了
+if ! mountpoint -q /mnt/NAS; then
+    echo "ERROR: /mnt/NAS is not mounted, skipping audio setup"
+    exit 1
+fi
+
+# 音频设置（仅挂载成功后才执行）
 amixer -c 1 scontrols
 amixer -c 1 set Speaker 100%
 amixer -c 1 set PCM 100%
 amixer -c 1 set Master 100%
-sudo alsactl store
+alsactl store
 
-sudo systemctl stop squeezelite.service
-sudo systemctl start squeezelite.service
+systemctl stop squeezelite.service
+systemctl start squeezelite.service
 
 exit 0
 
