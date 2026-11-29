@@ -308,7 +308,10 @@ jobs:
 
                 # 2. 定义下载目标目录和文件名
                 TARGET_DIR="/usr/local/bin"
-                TARBALL="squeezelite-2.0.0.1488-aarch64.tar.gz"
+                # 将脚本中的这行
+                #TARBALL="squeezelite-2.0.0.1488-aarch64.tar.gz"
+                # 修改为一个确认存在的新版本，例如：
+                TARBALL="squeezelite-2.0.0.1517-aarch64.tar.gz"
                 # SourceForge 项目 lmsclients 的文件存放路径模式
                 DOWNLOAD_URL="https://sourceforge.net/projects/lmsclients/files/squeezelite/linux/${TARBALL}/download"
 
