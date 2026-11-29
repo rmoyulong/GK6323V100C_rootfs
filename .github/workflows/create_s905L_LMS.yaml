@@ -405,12 +405,14 @@ jobs:
           sudo mkdir -p /mnt/armbian_boot
           sudo mount "${LOOP_DEV}p1" /mnt/armbian_boot
 
-          if [ -f /mnt/armbian_boot/boot.scr ]; then
-            sudo mv /mnt/armbian_boot/boot.scr /mnt/armbian_boot/boot.scr.bak
-          fi
-          if [ -f /mnt/armbian_boot/boot.cmd ]; then
-            sudo mv /mnt/armbian_boot/boot.cmd /mnt/armbian_boot/boot.cmd.bak
-          fi
+          #bullseye上一代armbian 才能用到开始============================
+          #if [ -f /mnt/armbian_boot/boot.scr ]; then
+            #sudo mv /mnt/armbian_boot/boot.scr /mnt/armbian_boot/boot.scr.bak
+          #fi
+          #if [ -f /mnt/armbian_boot/boot.cmd ]; then
+            #sudo mv /mnt/armbian_boot/boot.cmd /mnt/armbian_boot/boot.cmd.bak
+          #fi
+          #bullseye上一代armbian 才能用到结束============================
 
           KERNEL_FILE=$(ls /mnt/armbian_boot/ | grep -E '^(uImage|zImage|vmlinuz)' | head -n 1)
           INITRD_FILE=$(ls /mnt/armbian_boot/ | grep -E '^(uInitrd|initrd)' | head -n 1)
