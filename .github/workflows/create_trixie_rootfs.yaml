@@ -19,7 +19,7 @@ env:
   MIRROR: http://ftp.cn.debian.org/debian/
   ROOTFS_DIR: ${{ github.workspace }}/rootfs
   OUT_DIR: ${{ github.workspace }}/out
-  KERNEL_VERSION: 7.4-rc3
+  KERNEL_VERSION: 7.4-rc4
 
 jobs:
   build-rootfs:
@@ -36,6 +36,48 @@ jobs:
                       /usr/local/share/boost /opt/hostedtoolcache/CodeQL || true
           sudo apt-get clean
           df -h
+          
+      - name: 拉取补丁仓库并读取基线(根据基线决定生成哪个版本的ROOTFS)
+        run: |
+          set -euo pipefail
+          git clone --depth 1 "$PATCHES_REPO" histb-patches
+          cd histb-patches
+
+          echo "=== 补丁库 baseline 原文 ==="
+          if [ -f baseline ]; then
+            cat baseline
+          else
+            echo "(补丁库没有 baseline 文件，沿用 workflow 里的兜底值)"
+          fi
+
+          # 兼容四种写法：KEY = v / KEY=v / "# KEY = v" / KEY := v
+          #   ★ 补丁库 rc3 起用的是 "KERNEL_VERSION := 7.4-rc3"（make 写法）。
+          #     只认 "=" 的正则在它上面取到空串 → 静默回落到本文件底部的兜底值，
+          #     「自动读基线」于是形同失效，库里换版本也不会跟着动。
+          #   ★ 末尾 || true：baseline 不存在时 sed 返回非零，否则 set -e 直接杀步骤。
+          get() { sed -n "s/^[#[:space:]]*$1[[:space:]]*:*=[[:space:]]*//p" baseline 2>/dev/null | head -1 | tr -d '[:space:]' || true; }
+          KV="$(get KERNEL_VERSION)"; SHA="$(get BASE_SHA)"
+          [ -n "$KV" ]  || KV="$PATCHES_KERNEL_VERSION"
+          [ -n "$SHA" ] || SHA="$PATCHES_BASE_SHA"
+
+          echo "=== 本次采用的基线 ==="
+          echo "KERNEL_VERSION = $KV"
+          echo "BASE_SHA       = $SHA"
+          echo "PATCHES_KERNEL_VERSION=$KV" >> "$GITHUB_ENV"
+          echo "PATCHES_BASE_SHA=$SHA"      >> "$GITHUB_ENV"
+
+          echo "=== 补丁库布局检查（series 或根目录平铺两种都支持）==="
+          mapfile -t patches < <(find . -name '*.patch' -type f | LC_ALL=C sort -V)
+          echo "补丁总数：${#patches[@]}"
+          if [ "${#patches[@]}" -eq 0 ]; then
+            echo "::error::补丁库里没有 .patch 文件"
+            exit 1
+          fi
+          if [ -f series ]; then
+            echo "存在 series，脚本将按 series 顺序应用"
+          else
+            echo "无 series，脚本将按文件名序号排序应用"
+          fi          
 
       - name: Install debootstrap
         run: |
@@ -499,7 +541,7 @@ jobs:
             **🧊 固件信息**
 
             - ➦ 💻 固件平台：arm64-linux GK6323V100C（四核 64 位 ARM Cortex-A55）
-            - ➦ 🚀 内核版本：${{ env.KERNEL_VERSION }}（配合 kernel-image 发布使用）
+            - ➦ 🚀 内核版本：${{ env.PATCHES_KERNEL_VERSION }}（配合 kernel-image 发布使用）
             - ➦ 📦 软件包：openssh-server / vsftpd / nginx / php8.4-cgi / php8.4-fpm / LMS / nfs-common
             - ➦ 🎵 音频：squeezelite 默认 hw:1,0 若播放中断请改用 plughw:1,0
             - ➦ 📁 挂载：已预置 /etc/fstab 通过 NFS v3 挂载 NAS 音乐目录到 /mnt/NAS，首次开机会自动 mount -a
