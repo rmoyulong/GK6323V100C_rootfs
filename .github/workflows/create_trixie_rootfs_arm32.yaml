@@ -117,11 +117,13 @@ jobs:
           sudo mkdir -p "$ROOTFS_DIR"
 
           # 跨架构构建：qemu-debootstrap 会在目标系统中注入 QEMU 静态二进制。
+          # 四组件与 sources.list 保持一致；
+          # 移除 firmware-iwlwifi（hi3798mv100 无 Intel 无线网卡，白占体积）。
           sudo qemu-debootstrap \
             --arch=armhf \
             --variant=minbase \
-            --components=main,non-free-firmware \
-            --include=systemd,systemd-sysv,dbus,ca-certificates,openssh-server,vsftpd,nginx,php8.4-cgi,php8.4-fpm,php8.4-mysql,procps,iproute2,iputils-ping,net-tools,vim,curl,wget,netplan.io,systemd-resolved,kmod,parted,dosfstools,e2fsprogs,rsync,fake-hwclock,systemd-timesyncd,usbutils,pciutils,evtest,kbd,dos2unix,mtools,firmware-realtek,firmware-iwlwifi,firmware-linux-free,ffmpeg,squeezelite,sudo,alsa-utils,alsa-tools,ethtool,cloud-guest-utils,wireless-regdb,zstd,git,nfs-common,rpcbind,jq \
+            --components=main,contrib,non-free,non-free-firmware \
+            --include=systemd,systemd-sysv,dbus,ca-certificates,openssh-server,vsftpd,nginx,php8.4-cgi,php8.4-fpm,php8.4-mysql,procps,iproute2,iputils-ping,net-tools,vim,curl,wget,netplan.io,systemd-resolved,kmod,parted,dosfstools,e2fsprogs,rsync,fake-hwclock,systemd-timesyncd,usbutils,pciutils,evtest,kbd,dos2unix,mtools,firmware-realtek,firmware-linux-free,ffmpeg,squeezelite,sudo,alsa-utils,alsa-tools,ethtool,cloud-guest-utils,wireless-regdb,zstd,git,nfs-common,rpcbind,jq \
             "$DEBIAN_SUITE" "$ROOTFS_DIR" \
             "$MIRROR"
 
@@ -140,7 +142,6 @@ jobs:
           done
           echo "----- 实际文件抽查 -----"
           ls -1 "$ROOTFS_DIR/lib/firmware/rtl_nic" 2>/dev/null | head -5 || true
-          ls -1 "$ROOTFS_DIR/lib/firmware" 2>/dev/null | grep -i iwlwifi || true
 
       - name: Configure APT sources
         run: |
@@ -198,9 +199,17 @@ jobs:
           [ -e /usr/bin/sudo ]  && chown root:root /usr/bin/sudo
           [ -e /usr/bin/sudo ]  && chmod 4755 /usr/bin/sudo
 
-          # ===== 首次开机把根分区扩展到全部可用空间 =====
-          # ★ arm32 板子的根分区设备名请按实际修改（如 /dev/mmcblk0p2、/dev/mmcblk1p2 等）
-          resize2fs /dev/mmcblk0p18
+          # ===== 首次开机把根分区扩展到 U 盘全部可用空间 =====
+          # 动态反查实际根设备，避免 U 盘枚举顺序变化（sda→sdb）导致扩容失效。
+          ROOTDEV="$(findmnt -n -o SOURCE / | sed 's/\[.*\]//')"
+          if [ -n "$ROOTDEV" ]; then
+            ROOTDISK="$(lsblk -no PKNAME "$ROOTDEV" 2>/dev/null | head -1)"
+            PARTNUM="$(cat /sys/class/block/$(basename "$ROOTDEV")/partition 2>/dev/null || true)"
+            if [ -n "$ROOTDISK" ] && [ -n "$PARTNUM" ]; then
+              growpart "/dev/$ROOTDISK" "$PARTNUM" 2>/dev/null || true
+            fi
+            resize2fs "$ROOTDEV" 2>/dev/null || true
+          fi
 
           # ===== 强制 squeezeboxserver 的 uid/gid 为 1000/1000 =====
           if ! getent group nogroup >/dev/null 2>&1; then
@@ -311,8 +320,7 @@ jobs:
 
           locale -a | grep -qi '^zh_CN\.utf8$' || { echo 'FATAL: zh_CN.UTF-8 not generated'; exit 1; }
 
-          # ★ arm32：请确认此目录下有 armhf 的 LMS 包（原 arm64 用 lms_arm.deb）
-          #   如有 armhf 专用包，替换文件名/路径
+          # lms_arm.deb 为 arm32/arm64 通用包
           git clone --depth 1 https://github.com/rmoyulong/packages_lang_golang golang
 
           rm -rf /var/lib/squeezeboxserver /var/log/squeezeboxserver
@@ -351,12 +359,22 @@ jobs:
           sudo chroot "$ROOTFS_DIR" systemctl enable nginx php8.4-fpm ssh vsftpd || true
           sudo chroot "$ROOTFS_DIR" systemctl enable systemd-timesyncd || true
           sudo chroot "$ROOTFS_DIR" systemctl enable fake-hwclock || true
-          sudo chroot "$ROOTFS_DIR" systemctl enable lyrionmusicserver || true
-          sudo chroot "$ROOTFS_DIR" systemctl enable squeezelite || true
           sudo chroot "$ROOTFS_DIR" systemctl enable remote-fs.target || true
 
+          # qemu-user 下 systemctl enable 偶发 Failed to connect to bus，关键服务手动建链接兜底
+          sudo chroot "$ROOTFS_DIR" systemctl enable resize-once.service || \
+            sudo ln -sf /etc/systemd/system/resize-once.service \
+              "$ROOTFS_DIR/etc/systemd/system/multi-user.target.wants/resize-once.service"
+
+          sudo chroot "$ROOTFS_DIR" systemctl enable lyrionmusicserver || \
+            sudo ln -sf /etc/systemd/system/lyrionmusicserver.service \
+              "$ROOTFS_DIR/etc/systemd/system/multi-user.target.wants/lyrionmusicserver.service" 2>/dev/null || true
+
+          sudo chroot "$ROOTFS_DIR" systemctl enable squeezelite || \
+            sudo ln -sf /etc/systemd/system/squeezelite.service \
+              "$ROOTFS_DIR/etc/systemd/system/multi-user.target.wants/squeezelite.service" 2>/dev/null || true
+
           sudo chmod +x "$ROOTFS_DIR/etc/resize.sh"
-          sudo chroot "$ROOTFS_DIR" systemctl enable resize-once.service || true
 
           sudo chroot "$ROOTFS_DIR" apt-get clean
           sudo rm -rf "$ROOTFS_DIR/var/lib/apt/lists/"* || true
@@ -380,7 +398,9 @@ jobs:
           SL_NAME="Squeezelite"
 
           # ALSA output device
-          SL_SOUNDCARD="hw:0,0"
+          # plughw:0,0 让 ALSA 自动转换采样率，USB 声卡/板载声卡都更稳；
+          # 若追求硬件直通低延迟且采样率匹配，可改 hw:0,0。
+          SL_SOUNDCARD="plughw:0,0"
 
           # Additional options to pass to squeezelite:
           SB_EXTRA_ARGS="-p 99 -r 44100-48000 -b 2048:3445 -C 5"
@@ -396,8 +416,7 @@ jobs:
           sudo tar zxvfp "./golang/plugins.tar.gz" -C "$ROOTFS_DIR"
           rm -rf ./golang
 
-          # ---------- 5) 添加生成物-模块 ----------
-          # ★ arm32 板子请换成对应内核模块包地址
+          # ---------- 5) 添加生成物-模块（hi3798mv100_latest 动态最新版） ----------
           sudo mkdir -p "$ROOTFS_DIR/usr/lib/modules"
           wget --tries=3 --timeout=60 \
             https://github.com/rmoyulong/hi3798mv100/releases/download/hi3798mv100_latest/modules.tar.gz \
@@ -414,10 +433,11 @@ jobs:
           # ---------- 8) 创建挂载点 ----------
           sudo mkdir -p $ROOTFS_DIR/mnt/{aliyundrive,boot,rootfs,music,sd,usb,NAS}
 
-          # ---------- 9) 写 /etc/fstab ----------
-          # ★ 根分区设备名请按 arm32 板子实际修改
+          # ---------- 9) 写 /etc/fstab（测试版：根分区暂写死 /dev/sda2） ----------
           sudo tee "$ROOTFS_DIR/etc/fstab" > /dev/null <<'EOF'
           # <file system>                           <mount point>  <type>  <options>                                                                         <dump> <pass>
+          # 测试版：根分区暂写死 /dev/sda2；若 U 盘枚举顺序变化导致 emergency mode，
+          # 改为 PARTUUID=... 或删掉本行（内核 root= 已挂载 /）。
           /dev/sda2       /               ext4    defaults,noatime,errors=remount-ro  0       1
           tmpfs           /tmp            tmpfs   defaults,nosuid                     0       0
           proc            /proc          proc    defaults                             0       0
@@ -500,10 +520,11 @@ jobs:
 
             **🧊 固件信息**
 
-            - ➦ 💻 固件平台：arm32-linux（armhf）
-            - ➦ 🚀 内核版本：${{ env.PATCHES_KERNEL_VERSION }}（配合 kernel-image 发布使用）
+            - ➦ 💻 固件平台：arm32-linux（armhf，hi3798mv100）
+            - ➦ 🚀 内核版本：${{ env.PATCHES_KERNEL_VERSION }}（随补丁库 baseline 动态更新，配合 hi3798mv100_latest 的 kernel-image 使用）
+            - ➦ 📦 内核模块：hi3798mv100_latest（modules.tar.gz）
             - ➦ 📦 软件包：openssh-server / vsftpd / nginx / php8.4-cgi / php8.4-fpm / LMS / nfs-common
-            - ➦ 🎵 音频：squeezelite 默认 hw:0,0 若播放中断请改用 plughw:0,0
+            - ➦ 🎵 音频：squeezelite 默认 plughw:0,0（自动重采样，USB 声卡更稳）
             - ➦ 📁 挂载：已预置 /etc/fstab 通过 NFS v3 挂载 NAS 音乐目录到 /mnt/NAS，首次开机会自动 mount -a
             ---
 
@@ -517,6 +538,9 @@ jobs:
 
             请确认服务端 /etc/exports 已导出：
               /mnt/music/music 192.168.1.0/24(ro,sync,no_subtree_check,all_squash,anonuid=1000,anongid=1000)
+
+            首次开机时 resize.sh 会动态反查根设备、growpart 扩分区、resize2fs 扩文件系统，
+            并把 squeezeboxserver 的 uid/gid 对齐为 1000/nogroup，与服务端 anonuid=1000/anongid=1000 一致。
 
             若下载到的是 rootfs.tar.gz，直接解压：
               tar -xzf rootfs.tar.gz -C /目标分区
