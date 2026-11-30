@@ -548,7 +548,7 @@ jobs:
             - ➦ 💻 固件平台：arm64-linux GK6323V100C（四核 64 位 ARM Cortex-A55）
             - ➦ 🚀 内核版本：${{ env.PATCHES_KERNEL_VERSION }}（配合 kernel-image 发布使用）
             - ➦ 📦 软件包：openssh-server / vsftpd / nginx / php8.4-cgi / php8.4-fpm / LMS / nfs-common
-            - ➦ 🎵 音频：squeezelite 默认 hw:1,0 若播放中断请改用 plughw:1,0
+            - ➦ 🎵 音频：squeezelite 默认 hw:0,0 若播放中断请改用 plughw:0,0 注：请使用 USB 声卡
             - ➦ 📁 挂载：已预置 /etc/fstab 通过 NFS v3 挂载 NAS 音乐目录到 /mnt/NAS，首次开机会自动 mount -a
             ---
 
