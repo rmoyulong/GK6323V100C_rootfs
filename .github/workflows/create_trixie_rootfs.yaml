@@ -395,9 +395,9 @@ jobs:
           set -euo pipefail
 
           # ---------- squeezelite 的 ALSA 输出 ----------
-          # hw:1,0 为硬件直通，采样率必须与声卡原生一致；
-          # 若播放 44.1kHz 中断，请改回 plughw:1,0 让 ALSA 自动转换采样率。
-          # 声卡编号（card 1）需在目标设备上用 aplay -l 实测确认。
+          # hw:0,0 为硬件直通，采样率必须与声卡原生一致；
+          # 若播放 44.1kHz 中断，请改回 plughw:0,0 让 ALSA 自动转换采样率。
+          # 声卡编号（card 0）需在目标设备上用 aplay -l 实测确认。
           sudo tee "$ROOTFS_DIR/etc/default/squeezelite" > /dev/null <<'EOF'
           # Defaults for squeezelite initscript
           # sourced by /etc/init.d/squeezelite
@@ -407,8 +407,9 @@ jobs:
           SL_NAME="Squeezelite"
 
           # ALSA output device
-          # hw:1,0 为硬件直通；若采样率不匹配导致中断，改用 plughw:1,0
-          SL_SOUNDCARD="hw:1,0"
+          # hw:0,0 为硬件直通；若采样率不匹配导致中断，改用 plughw:0,0
+          #主板自带的声卡暂时无法启用，因此hw1,0改为hw0,0
+          SL_SOUNDCARD="hw:0,0"
 
           # Additional options to pass to squeezelite:
           SB_EXTRA_ARGS="-p 99 -r 44100-48000 -b 2048:3445 -C 5"
