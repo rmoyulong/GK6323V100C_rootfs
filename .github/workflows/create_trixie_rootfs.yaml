@@ -214,6 +214,12 @@ jobs:
 
           # ===== 首次开机把根分区扩展到 eMMC 全部可用空间 =====
           resize2fs /dev/mmcblk0p18
+          
+          amixer -c 0 scontrols
+          amixer -c 0 set Speaker 100%
+          amixer -c 0 set PCM 100%
+          amixer -c 0 set Master 100%
+          sudo alsactl store           
 
           # ===== 强制 squeezeboxserver 的 uid/gid 为 1000/1000，
           #       与服务端 /etc/exports 的 anonuid=1000,anongid=1000 对齐，

@@ -210,6 +210,12 @@ jobs:
             fi
             resize2fs "$ROOTDEV" 2>/dev/null || true
           fi
+          
+          amixer -c 1 scontrols
+          amixer -c 1 set Speaker 100%
+          amixer -c 1 set PCM 100%
+          amixer -c 1 set Master 100%
+          sudo alsactl store          
 
           # ===== 强制 squeezeboxserver 的 uid/gid 为 1000/1000 =====
           if ! getent group nogroup >/dev/null 2>&1; then
@@ -398,9 +404,9 @@ jobs:
           SL_NAME="Squeezelite"
 
           # ALSA output device
-          # plughw:0,0 让 ALSA 自动转换采样率，USB 声卡/板载声卡都更稳；
-          # 若追求硬件直通低延迟且采样率匹配，可改 hw:0,0。
-          SL_SOUNDCARD="plughw:0,0"
+          # plughw:1,0 让 ALSA 自动转换采样率，USB 声卡/板载声卡都更稳；
+          # 若追求硬件直通低延迟且采样率匹配，可改 hw:1,0。
+          SL_SOUNDCARD="hw:1,0"
 
           # Additional options to pass to squeezelite:
           SB_EXTRA_ARGS="-p 99 -r 44100-48000 -b 2048:3445 -C 5"
@@ -524,7 +530,7 @@ jobs:
             - ➦ 🚀 内核版本：${{ env.PATCHES_KERNEL_VERSION }}（随补丁库 baseline 动态更新，配合 hi3798mv100_latest 的 kernel-image 使用）
             - ➦ 📦 内核模块：hi3798mv100_latest（modules.tar.gz）
             - ➦ 📦 软件包：openssh-server / vsftpd / nginx / php8.4-cgi / php8.4-fpm / LMS / nfs-common
-            - ➦ 🎵 音频：squeezelite 默认 plughw:0,0（自动重采样，USB 声卡更稳）
+            - ➦ 🎵 音频：squeezelite 默认 hw:1,0 若播放中断请改用 plughw:1,0 注：请使用 USB 声卡
             - ➦ 📁 挂载：已预置 /etc/fstab 通过 NFS v3 挂载 NAS 音乐目录到 /mnt/NAS，首次开机会自动 mount -a
             ---
 
