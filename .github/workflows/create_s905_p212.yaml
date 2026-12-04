@@ -102,10 +102,12 @@ jobs:
           dd if=../u-boot.bin.sd.bin of=base_armbian.img conv=notrunc,fsync bs=512 skip=1 seek=1
             
           BUILD_DATE=$(date +%Y.%m.%d)
-          OUT_NAME="Armbian_${BUILD_DATE}_s905_p212.img"
-          mv base_armbian.img "../${OUT_NAME}"
+          OUT_NAME="Armbian_${BUILD_DATE}_s905_p212.img.xz"          
+          echo "正在压缩生成最终镜像: $OUT_NAME..."
+          xz -c base_armbian.img > "../${OUT_NAME}"
+          rm -f base_armbian.img.gz base_armbian.img
           cd ..
-          gzip -9 "${OUT_NAME}"
+          ls -lh "${OUT_NAME}"
 
       - name: Publish Release to s905_p212 tag
         uses: softprops/action-gh-release@v2
@@ -122,7 +124,7 @@ jobs:
 
             ```bash
             # 1. 先将 Armbian 镜像写入 TF 卡
-            zcat Armbian_xx_s905_p212.img.gz | sudo dd of=/dev/sda bs=4M status=progress conv=fsync
+            zcat Armbian_xx_s905_p212.img.xz | sudo dd of=/dev/sda bs=4M status=progress conv=fsync
 
             # 2. 写入自制主线 U-Boot（必须跳过前 512 字节以保留 MBR 分区表）
             sudo dd if=u-boot.bin.sd.bin of=/dev/sda conv=fsync bs=1 count=442
@@ -132,5 +134,5 @@ jobs:
             sync
             ```
           files: |
-            Armbian_*_s905_p212.img.gz
+            *.img.xz
             u-boot.bin.sd.bin

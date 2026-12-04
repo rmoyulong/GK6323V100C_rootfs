@@ -422,9 +422,9 @@ jobs:
           sync
 
           BUILD_DATE=$(date +%Y.%m.%d)
-          OUT_NAME="Armbian_${BUILD_DATE}_s905_p212_LMS.img.gz"
+          OUT_NAME="Armbian_${BUILD_DATE}_s905_p212_LMS.img.xz"
           echo "正在压缩生成最终镜像: $OUT_NAME..."
-          gzip -c armbian_s905_p212_LMS.img > "../${OUT_NAME}"
+          xz -c armbian_s905_p212_LMS.img > "../${OUT_NAME}"
           rm -f base_armbian.img.gz armbian_s905_p212_LMS.img
           cd ..
           ls -lh "${OUT_NAME}"
@@ -445,7 +445,7 @@ jobs:
 
             ### TF 卡刷写说明 (Debian/Linux)
             ```bash
-            zcat Armbian_*.img.gz | sudo dd of=/dev/sda bs=4M status=progress conv=fsync
+            zcat Armbian_*.img.xz | sudo dd of=/dev/sda bs=4M status=progress conv=fsync
 
             # 可选：单独重写主线 U-Boot
             sudo dd if=u-boot.bin.sd.bin of=/dev/sda conv=fsync bs=1 count=442
@@ -457,7 +457,7 @@ jobs:
             sync
             ```
           files: |
-            *.img.gz
+            *.img.xz
             fip_output/*.bin
           prerelease: false
         env:

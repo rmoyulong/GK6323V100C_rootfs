@@ -107,10 +107,12 @@ jobs:
           
           # 重新命名并压缩为目标产物
           BUILD_DATE=$(date +%Y.%m.%d)
-          OUT_NAME="Armbian_${BUILD_DATE}_s905_p201.img"
-          mv base_armbian.img "$OUT_NAME"
-          gzip -9 "$OUT_NAME"
-          mv "${OUT_NAME}.gz" ../
+          OUT_NAME="Armbian_${BUILD_DATE}_s905_p201.img.xz"          
+          echo "正在压缩生成最终镜像: $OUT_NAME..."
+          xz -c base_armbian.img > "../${OUT_NAME}"
+          rm -f base_armbian.img.gz base_armbian.img
+          cd ..
+          ls -lh "${OUT_NAME}"
 
       - name: Publish Release to s905_p201 tag
         uses: softprops/action-gh-release@v2
@@ -125,7 +127,7 @@ jobs:
             ### TF 卡刷写说明
             ```bash
             # 1. 先将 Armbian 镜像写入整张 TF 卡（/dev/sda）
-            zcat Armbian_xx_s905_p201.img.gz | sudo dd of=/dev/sda bs=4M status=progress conv=fsync
+            zcat Armbian_xx_s905_p201.img.xz | sudo dd of=/dev/sda bs=4M status=progress conv=fsync
 
             # 2. 写入自制主线 U-Boot 到整张 TF 卡（/dev/sda，切勿带数字 1 或 2）
             sudo dd if=u-boot.bin.sd.bin of=/dev/sda conv=fsync bs=1 count=442
@@ -135,5 +137,5 @@ jobs:
             sync
             ```
           files: |
-            Armbian_*_s905_p201.img.gz
+            *.img.xz
             fip_output/u-boot.bin.sd.bin
