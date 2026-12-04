@@ -114,7 +114,9 @@ jobs:
           mkdir -p work_img
           cd work_img
 
-          IMG_URL=$(curl -sL "https://api.github.com/repos/rmoyulong/packages_lang_golang/releases?per_page=10" \
+            #Fetch latest S905X (GXL) Armbian image URL from rmoyulong releases
+            IMG_URL=$(curl -sL -H "Authorization: Bearer ${{ secrets.GITHUB_TOKEN }}" \
+              "https://api.github.com/repos/rmoyulong/amlogic-s9xxx-armbian/releases?per_page=50" \
             | jq -r '.[] 
               | select(.tag_name | test("backup_latest_bullseye"; "i"))   
               | .assets[] 
