@@ -72,21 +72,32 @@ jobs:
           cd work_img
 
             #Fetch latest S905X (GXL) Armbian image URL from rmoyulong releases
-            IMG_URL=$(curl -sL -H "Authorization: Bearer ${{ secrets.GITHUB_TOKEN }}" \
-              "https://api.github.com/repos/rmoyulong/amlogic-s9xxx-armbian/releases?per_page=50" \
-            | jq -r '.[] 
-              | select(.tag_name | test("backup_latest_bullseye"; "i"))   
-              | .assets[] 
-              | select(.name | test("Armbian_.*amlogic_s905d_bullseye_6.1.38_.*\\.img\\.gz$"))
-              | .browser_download_url' \
-            | head -n 1)
+            IMG_URL_SETUP="https://api.github.com/repos/rmoyulong/packages_lang_golang/releases?per_page=50"
+            IMAGE_URL_NAME="s905d_bullseye_6.1.38"
+            fetch_img_url() {
+              curl -sL \
+                -H "Authorization: Bearer ${{ secrets.GITHUB_TOKEN }}" \
+                "$1" \
+              | jq -r --arg name "${IMAGE_URL_NAME}" '
+                  if type != "array" then
+                    error("GitHub API 返回非数组: \(.)")
+                  else
+                    .[]
+                    | select(.tag_name | test("backup_latest_bullseye"; "i"))
+                    | .assets[]
+                    | select(.name | test("Armbian_.*_amlogic_" + $name + "_.*\\.img\\.gz$"))
+                    | .browser_download_url
+                  end
+                ' \
+              | head -n 1
+            }
+           
+            IMG_URL=$(fetch_img_url "${IMG_URL_SETUP}")
 
-          echo "匹配到的下载链接: $IMG_URL"
-
-          if [ -z "$IMG_URL" ] || [ "$IMG_URL" = "null" ]; then
-            echo "错误：未能获取到 Armbian S905X Trixie 基础镜像下载链接！"
-            exit 1
-          fi
+            if [ -z "$IMG_URL" ] || [ "$IMG_URL" = "null" ]; then
+              echo "错误：未能获取到镜像下载链接"
+              exit 1
+            fi
 
           curl -L "$IMG_URL" -o base_armbian.img.gz
           gunzip -c base_armbian.img.gz > armbian_s905_p212.img
