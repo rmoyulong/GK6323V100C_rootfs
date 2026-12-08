@@ -7,9 +7,9 @@ on:
         description: 'Debian 套件(trixie = PHP 8.4)'
         required: false
         default: 'trixie'
-  push:
-    paths:
-      - '.github/workflows/create_trixie_rootfs.yaml'
+  #push:
+    #paths:
+      #- '.github/workflows/create_trixie_rootfs_6.18.yaml'
 
 permissions:
   contents: write
@@ -371,9 +371,9 @@ jobs:
           SL_NAME="Squeezelite"
 
           # ALSA output device
-          # hw:0,0 为硬件直通；若采样率不匹配导致中断，改用 plughw:0,0
-          #主板自带的声卡暂时无法启用，因此hw1,0改为hw0,0
-          SL_SOUNDCARD="hw:0,0"
+          # hw:1,0 为硬件直通；若采样率不匹配导致中断，改用 plughw:1,0
+          #如果主板自带的声卡暂时无法启用，hw1,0请改为hw0,0
+          SL_SOUNDCARD="hw:1,0"
 
           # Additional options to pass to squeezelite:
           SB_EXTRA_ARGS="-p 99 -r 44100-48000 -b 2048:3445 -C 5"
@@ -428,7 +428,23 @@ jobs:
           EOF
           echo "----- /etc/fstab -----"
           cat "$ROOTFS_DIR/etc/fstab"
+          
+          ## ---------- 10)/etc/hostname
+          sudo tee "$ROOTFS_DIR/etc/hostname" > /dev/null <<'EOF'
+          mediabox_q7
+          EOF
 
+          ## ---------- 11)/etc/hosts
+          sudo tee "$ROOTFS_DIR/etc/hosts" > /dev/null <<'EOF'
+          127.0.0.1   localhost
+          127.0.1.1   mediabox_q7
+          ::1         localhost mediabox_q7 ip6-localhost ip6-loopback
+          fe00::0     ip6-localnet
+          ff00::0     ip6-mcastprefix
+          ff02::1     ip6-allnodes
+          ff02::2     ip6-allrouters
+          EOF
+          
       - name: Package rootfs
         run: |
           set -euo pipefail
