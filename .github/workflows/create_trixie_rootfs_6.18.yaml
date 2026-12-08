@@ -171,7 +171,7 @@ jobs:
           [ -e /usr/bin/sudo ]  && chmod 4755 /usr/bin/sudo
 
           # ===== 首次开机把根分区扩展到 eMMC 全部可用空间 =====
-          resize2fs /dev/mmcblk0p18
+          resize2fs /dev/mmcblk0p5
           
           amixer -c 0 scontrols
           amixer -c 0 set Speaker 100%
@@ -438,7 +438,7 @@ jobs:
           #       hard,intr,nofail 启动时服务端未就绪不卡死启动流程。
           sudo tee "$ROOTFS_DIR/etc/fstab" > /dev/null <<'EOF'
           # <file system>                           <mount point>  <type>  <options>                                                                         <dump> <pass>
-          /dev/mmcblk0p4   /  ext4  defaults,noatime,nodiratime,commit=600,errors=remount-ro     0       1
+          /dev/mmcblk0p5   /  ext4  defaults,noatime,nodiratime,commit=600,errors=remount-ro     0       1
           tmpfs           /tmp            tmpfs   defaults,nosuid                     0       0
           proc            /proc          proc    defaults                             0       0
           sysfs           /sys           sysfs   defaults                             0       0
