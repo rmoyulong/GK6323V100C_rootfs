@@ -438,7 +438,7 @@ jobs:
           #       hard,intr,nofail 启动时服务端未就绪不卡死启动流程。
           sudo tee "$ROOTFS_DIR/etc/fstab" > /dev/null <<'EOF'
           # <file system>                           <mount point>  <type>  <options>                                                                         <dump> <pass>
-          /dev/mmcblk0p18 /               ext4    defaults,noatime,errors=remount-ro  0       1
+          /dev/mmcblk0p4   /  ext4  defaults,noatime,nodiratime,commit=600,errors=remount-ro     0       1
           tmpfs           /tmp            tmpfs   defaults,nosuid                     0       0
           proc            /proc          proc    defaults                             0       0
           sysfs           /sys           sysfs   defaults                             0       0
@@ -536,18 +536,17 @@ jobs:
           allowUpdates: true
           replacesArtifacts: true
           artifactErrorsFailBuild: true
-          tag: arm64-rootfs-${{ env.DEBIAN_SUITE }}-latest
-          name: arm64-rootfs-${{ env.DEBIAN_SUITE }}-latest
+          tag: GK6323V100C-rootfs-6.18-latest
+          name: GK6323V100C-rootfs-6.18-latest
           artifacts: ${{ env.OUT_DIR }}/*
           body: |
-            Debian ${{ env.DEBIAN_SUITE }} rootfs (arm64)
+            Debian ${{ env.DEBIAN_SUITE }} rootfs (arm64) [/dev/mmcblk0p4]
 
             **🧊 固件信息**
-
             - ➦ 💻 固件平台：arm64-linux GK6323V100C（四核 64 位 ARM Cortex-A55）
             - ➦ 🚀 内核版本：${{ env.PATCHES_KERNEL_VERSION }}（配合 kernel-image 发布使用）
             - ➦ 📦 软件包：openssh-server / vsftpd / nginx / php8.4-cgi / php8.4-fpm / LMS / nfs-common
-            - ➦ 🎵 音频：squeezelite 默认 hw:0,0 若播放中断请改用 plughw:0,0 注：请使用 USB 声卡
+            - ➦ 🎵 音频：squeezelite 默认 hw:1,0 若播放中断请改用 plughw:1,0 注：请使用 USB 声卡
             - ➦ 📁 挂载：已预置 /etc/fstab 通过 NFS v3 挂载 NAS 音乐目录到 /mnt/NAS，首次开机会自动 mount -a
             ---
 
