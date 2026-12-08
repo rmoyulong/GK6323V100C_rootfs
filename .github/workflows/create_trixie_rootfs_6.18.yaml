@@ -198,6 +198,8 @@ jobs:
           # ===== 重启 LMS 让它能扫到 NFS 上的音乐 =====
           systemctl restart lyrionmusicserver 2>/dev/null
 
+          bash /etc/fetch-uwe5622.sh
+          
           # ===== 执行完毕后自毁：禁用并删除服务、删除脚本自身 =====
           systemctl disable resize-once.service 2>/dev/null
           rm -f /etc/systemd/system/resize-once.service
@@ -383,21 +385,38 @@ jobs:
           sudo cat "$ROOTFS_DIR/etc/default/squeezelite"
 
           # ---------- 4) 设置LMS plugins ----------
-          git clone --depth 1 https://github.com/rmoyulong/packages_lang_golang golang
+          sudo git clone --depth 1 https://github.com/rmoyulong/packages_lang_golang golang
           sudo mkdir -p "$ROOTFS_DIR/var/lib/squeezeboxserver/cache/InstalledPlugins/Plugins"
           sudo mkdir -p "$ROOTFS_DIR/var/lib/squeezeboxserver/prefs/plugin"
           sudo tar zxvfp "./golang/plugins.tar.gz" -C "$ROOTFS_DIR"
-          rm -rf ./golang
+          sudo rm -rf ./golang
 
           # ---------- 5) 添加GK6323V100C生成物-模块 ----------
           sudo mkdir -p "$ROOTFS_DIR/usr/lib/modules"
-          wget --tries=3 --timeout=60 \
+          sudo wget --tries=3 --timeout=60 \
             https://github.com/rmoyulong/gk6323v100c_6.18.y/releases/download/mediabox-q7-6.18-latest/modules.tar.gz \
             -O modules.tar.gz
           sudo tar zxvfp "./modules.tar.gz" -C "$ROOTFS_DIR/usr"
-          rm -f modules.tar.gz
+          sudo rm -f modules.tar.gz
           echo "----- /usr/lib/modules 内容 -----"
           ls -1 "$ROOTFS_DIR/usr/lib/modules/" || true
+          
+          #wifi无线驱动模块
+          sudo mkdir -p "$ROOTFS_DIR/usr/lib/firmware/uwe5621ds"
+          sudo curl -fsSL -o "$ROOTFS_DIR/usr/lib/firmware/uwe5621ds/wcnmodem.bin" \
+          https://github.com/rmoyulong/gk6323v100c_6.18.y/raw/refs/heads/master/backup/firmware/wcnmodem.bin
+          
+          sudo curl -fsSL -o "$ROOTFS_DIR/usr/lib/firmware/uwe5621ds/wifi_56630001_3ant.ini" \
+          https://github.com/rmoyulong/gk6323v100c_6.18.y/raw/refs/heads/master/backup/firmware/wifi_56630001_3ant.ini
+          
+          #顺序加载无线模块脚本
+          sudo curl -fsSL -o "$ROOTFS_DIR/etc/fetch-uwe5622.sh" \
+          https://github.com/rmoyulong/gk6323v100c_6.18.y/raw/refs/heads/master/scripts/fetch-uwe5622.sh
+          sudo chmod +x "$ROOTFS_DIR/etc/fetch-uwe5622.sh"
+          
+          
+          ls -1 "$ROOTFS_DIR/usr/lib/firmware/uwe5621ds" || true
+          ls -l "$ROOTFS_DIR/etc/fetch-uwe5622.sh" || true          
 
           # ---------- 6) 添加.bashrc 让ls有颜色 ----------
           sudo mkdir -p "$ROOTFS_DIR/root"
