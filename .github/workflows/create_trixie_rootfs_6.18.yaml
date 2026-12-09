@@ -464,7 +464,7 @@ jobs:
           ff02::2     ip6-allrouters
           EOF
           
-          ## ---------- 11)"/etc/systemd/system/add_wifi_service"
+          ## ---------- 12)"/etc/systemd/system/add_wifi_service"
           cat > "$ROOTFS_DIR/etc/systemd/system/add_wifi_service"  <<'EOF'
           [Unit]
           After=network-online.target
