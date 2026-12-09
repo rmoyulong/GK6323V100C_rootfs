@@ -464,6 +464,24 @@ jobs:
           ff02::2     ip6-allrouters
           EOF
           
+          ## ---------- 11)"/etc/systemd/system/add_wifi_service"
+          cat > "$ROOTFS_DIR/etc/systemd/system/add_wifi_service"  <<'EOF'
+          [Unit]
+          After=network-online.target
+          Wants=network-online.target
+          
+          [Service]
+          Type=oneshot
+          RemainAfterExit=yes
+          ExecStart=/etc/add_wifi.sh
+          TimeoutSec=120
+          Restart=on-failure
+          RestartSec=10
+          
+          [Install]
+          WantedBy=multi-user.target
+          EOF
+          
       - name: Package rootfs
         run: |
           set -euo pipefail
