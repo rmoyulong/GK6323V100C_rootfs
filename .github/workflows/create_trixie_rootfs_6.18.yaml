@@ -198,7 +198,7 @@ jobs:
           # ===== 重启 LMS 让它能扫到 NFS 上的音乐 =====
           systemctl restart lyrionmusicserver 2>/dev/null
 
-          bash /etc/fetch-uwe5622.sh
+          bash /etc/add_wifi.sh
           
           # ===== 执行完毕后自毁：禁用并删除服务、删除脚本自身 =====
           systemctl disable resize-once.service 2>/dev/null
@@ -408,6 +408,9 @@ jobs:
           
           sudo curl -fsSL -o "$ROOTFS_DIR/usr/lib/firmware/uwe5621ds/wifi_56630001_3ant.ini" \
           https://github.com/rmoyulong/gk6323v100c_6.18.y/raw/refs/heads/master/backup/firmware/wifi_56630001_3ant.ini
+          
+          sudo curl -fsSL -o "$ROOTFS_DIR/etc/add_wifi.sh" \
+          https://github.com/rmoyulong/gk6323v100c_6.18.y/raw/refs/heads/master/board/add_wifi.sh          
 
           ls -1 "$ROOTFS_DIR/usr/lib/firmware/uwe5621ds" || true 
 
