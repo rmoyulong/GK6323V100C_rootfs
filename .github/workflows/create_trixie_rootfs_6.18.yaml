@@ -198,6 +198,7 @@ jobs:
           # ===== 重启 LMS 让它能扫到 NFS 上的音乐 =====
           systemctl restart lyrionmusicserver 2>/dev/null
 
+          chmod +x /etc/add_wifi.sh
           bash /etc/add_wifi.sh
           
           # ===== 执行完毕后自毁：禁用并删除服务、删除脚本自身 =====
