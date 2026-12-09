@@ -465,7 +465,7 @@ jobs:
           EOF
           
           ## ---------- 12)"/etc/systemd/system/add_wifi_service"
-          cat > "$ROOTFS_DIR/etc/systemd/system/add_wifi_service"  <<'EOF'
+          sudo cat > "$ROOTFS_DIR/etc/systemd/system/add_wifi_service"  <<'EOF'
           [Unit]
           After=network-online.target
           Wants=network-online.target
