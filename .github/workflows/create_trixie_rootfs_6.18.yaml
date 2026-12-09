@@ -408,15 +408,8 @@ jobs:
           
           sudo curl -fsSL -o "$ROOTFS_DIR/usr/lib/firmware/uwe5621ds/wifi_56630001_3ant.ini" \
           https://github.com/rmoyulong/gk6323v100c_6.18.y/raw/refs/heads/master/backup/firmware/wifi_56630001_3ant.ini
-          
-          #顺序加载无线模块脚本
-          sudo curl -fsSL -o "$ROOTFS_DIR/etc/fetch-uwe5622.sh" \
-          https://github.com/rmoyulong/gk6323v100c_6.18.y/raw/refs/heads/master/scripts/fetch-uwe5622.sh
-          sudo chmod +x "$ROOTFS_DIR/etc/fetch-uwe5622.sh"
-          
-          
-          ls -1 "$ROOTFS_DIR/usr/lib/firmware/uwe5621ds" || true
-          ls -l "$ROOTFS_DIR/etc/fetch-uwe5622.sh" || true          
+
+          ls -1 "$ROOTFS_DIR/usr/lib/firmware/uwe5621ds" || true 
 
           # ---------- 6) 添加.bashrc 让ls有颜色 ----------
           sudo mkdir -p "$ROOTFS_DIR/root"
