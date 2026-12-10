@@ -415,7 +415,7 @@ jobs:
           echo "----- /board/uwe5621 内容 -----"
           ls -1 "$ROOTFS_DIR/board/uwe5621" || true
           
-          echo "----- usr/lib/firmware/uwe5621ds 内容 -----"
+          echo "----- /usr/lib/firmware/uwe5621ds 内容 -----"
           ls -1 "$ROOTFS_DIR/usr/lib/firmware/uwe5621ds/" || true          
           
           # ---------- 6) 添加.bashrc 让ls有颜色 ----------
