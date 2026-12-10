@@ -459,8 +459,8 @@ jobs:
           ff02::2     ip6-allrouters
           EOF
           
-          ## ---------- 12) /etc/systemd/system/verify_wifi_service 预制服务 改名verify_wifi.service才会使能
-          sudo tee "$ROOTFS_DIR/etc/systemd/system/verify_wifi_service" > /dev/null <<'EOF'
+          ## ---------- 12) /etc/systemd/system/music_plus_service 预制服务 改名 music_plus.service e才会使能
+          sudo tee "$ROOTFS_DIR/etc/systemd/system/music_plus_service" > /dev/null <<'EOF'
           [Unit]
           After=network-online.target
           Wants=network-online.target
@@ -468,7 +468,7 @@ jobs:
           [Service]
           Type=oneshot
           RemainAfterExit=yes
-          ExecStart=/opt/uwe5621/verify.sh
+          ExecStart=/etc/music_plus.sh
           TimeoutSec=120
           Restart=on-failure
           RestartSec=10
