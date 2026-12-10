@@ -199,7 +199,7 @@ jobs:
           systemctl restart lyrionmusicserver 2>/dev/null
           
           # ====第一次启动安装wifi驱动 ========
-          bash /opt/uwe5621/install.sh
+          bash /board/uwe5621/install.sh
           
           # ===== 执行完毕后自毁：禁用并删除服务、删除脚本自身 =====
           systemctl disable resize-once.service 2>/dev/null
