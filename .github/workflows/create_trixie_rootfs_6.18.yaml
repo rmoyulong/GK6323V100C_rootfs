@@ -406,13 +406,17 @@ jobs:
           sudo git clone --depth 1 https://github.com/rmoyulong/gk6323v100c_6.18.y 6_18_y
           
           sudo mkdir -p "$ROOTFS_DIR/board/uwe5621"
+          sudo mkdir -p "$ROOTFS_DIR/usr/lib/firmware/uwe5621ds"
           sudo chmod +x 6_18_y/board/uwe5621/*.sh
           sudo cp -rf 6_18_y/board/uwe5621/* "$ROOTFS_DIR/board/uwe5621/"
-          sudo chmod +x "$ROOTFS_DIR/board/uwe5621/*.sh"
+          sudo cp -rf 6_18_y/backup/firmware/* "$ROOTFS_DIR/usr/lib/firmware/uwe5621ds/"
           
           sudo rm -rf 6_18_y
           echo "----- /board/uwe5621 内容 -----"
           ls -1 "$ROOTFS_DIR/board/uwe5621" || true
+          
+          echo "----- usr/lib/firmware/uwe5621ds 内容 -----"
+          ls -1 "$ROOTFS_DIR/usr/lib/firmware/uwe5621ds/" || true          
           
           # ---------- 6) 添加.bashrc 让ls有颜色 ----------
           sudo mkdir -p "$ROOTFS_DIR/root"
