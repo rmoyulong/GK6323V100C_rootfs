@@ -197,9 +197,9 @@ jobs:
 
           # ===== 重启 LMS 让它能扫到 NFS 上的音乐 =====
           systemctl restart lyrionmusicserver 2>/dev/null
-
-          chmod +x /etc/add_wifi.sh
-          bash /etc/add_wifi.sh
+          
+          # ====第一次启动安装wifi驱动 ========
+          bash /opt/uwe5621/install.sh
           
           # ===== 执行完毕后自毁：禁用并删除服务、删除脚本自身 =====
           systemctl disable resize-once.service 2>/dev/null
@@ -403,21 +403,16 @@ jobs:
           ls -1 "$ROOTFS_DIR/usr/lib/modules/" || true
           
           #wifi无线驱动模块
-          sudo mkdir -p "$ROOTFS_DIR/usr/lib/firmware/uwe5621ds"
-          sudo curl -fsSL -o "$ROOTFS_DIR/usr/lib/firmware/uwe5621ds/wcnmodem.bin" \
-          https://github.com/rmoyulong/gk6323v100c_6.18.y/raw/refs/heads/master/backup/firmware/wcnmodem.bin
+          sudo git clone --depth 1 https://github.com/rmoyulong/gk6323v100c_6.18.y 6_18_y
           
-          sudo curl -fsSL -o "$ROOTFS_DIR/usr/lib/firmware/uwe5621ds/wifi_56630001_3ant.ini" \
-          https://github.com/rmoyulong/gk6323v100c_6.18.y/raw/refs/heads/master/backup/firmware/wifi_56630001_3ant.ini
+          sudo mkdir -p "$ROOTFS_DIR/opt/uwe5621"
+          sudo cp -rf ./6_18_y/board/uwe5621/* "$ROOTFS_DIR/opt/uwe5621/"
+          sudo chmod +x "$ROOTFS_DIR/opt/uwe5621/*.sh"
           
-          sudo curl -fsSL -o "$ROOTFS_DIR/etc/add_wifi.sh" \
-          https://github.com/rmoyulong/gk6323v100c_6.18.y/raw/refs/heads/master/board/add_wifi.sh
+          sudo rm -rf ./6_18_y
+          echo "----- /opt/uwe5621 内容 -----"
+          ls -1 "$ROOTFS_DIR/opt/uwe5621" || true
           
-          sudo curl -fsSL -o "$ROOTFS_DIR/etc/netplan_try.sh" \
-          https://github.com/rmoyulong/gk6323v100c_6.18.y/raw/refs/heads/master/board/netplan_try.sh            
-
-          ls -1 "$ROOTFS_DIR/usr/lib/firmware/uwe5621ds" || true 
-
           # ---------- 6) 添加.bashrc 让ls有颜色 ----------
           sudo mkdir -p "$ROOTFS_DIR/root"
           sudo cp ${{ github.workspace }}/patch/.bashrc $ROOTFS_DIR/root/.bashrc
@@ -464,8 +459,8 @@ jobs:
           ff02::2     ip6-allrouters
           EOF
           
-          ## ---------- 12) /etc/systemd/system/add_wifi_service 
-          sudo tee "$ROOTFS_DIR/etc/systemd/system/add_wifi_service" > /dev/null <<'EOF'
+          ## ---------- 12) /etc/systemd/system/verify_wifi_service 预制服务 改名verify_wifi.service才会使能
+          sudo tee "$ROOTFS_DIR/etc/systemd/system/verify_wifi_service" > /dev/null <<'EOF'
           [Unit]
           After=network-online.target
           Wants=network-online.target
@@ -473,7 +468,7 @@ jobs:
           [Service]
           Type=oneshot
           RemainAfterExit=yes
-          ExecStart=/etc/add_wifi.sh
+          ExecStart=/opt/uwe5621/verify.sh
           TimeoutSec=120
           Restart=on-failure
           RestartSec=10
