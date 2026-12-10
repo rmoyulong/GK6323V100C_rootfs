@@ -239,6 +239,9 @@ jobs:
 
           # ===== 重启 LMS 让它能扫到 NFS 上的音乐 =====
           systemctl restart lyrionmusicserver 2>/dev/null
+          
+          # ====第一次启动安装wifi驱动 ========
+          bash /board/uwe5621/install.sh
 
           # ===== 执行完毕后自毁：禁用并删除服务、删除脚本自身 =====
           systemctl disable resize-once.service 2>/dev/null
@@ -440,7 +443,23 @@ jobs:
           rm -f modules.tar.gz
           echo "----- /usr/lib/modules 内容 -----"
           ls -1 "$ROOTFS_DIR/usr/lib/modules/" || true
-
+          
+          #wifi无线驱动模块
+          sudo git clone --depth 1 https://github.com/rmoyulong/GK6323V100C 7_4_y
+          
+          sudo mkdir -p "$ROOTFS_DIR/board/uwe5621"
+          sudo mkdir -p "$ROOTFS_DIR/usr/lib/firmware/uwe5621ds"
+          sudo chmod +x 7_4_y/board/uwe5621/*.sh
+          sudo chmod +x 7_4_y/board/*.sh
+          sudo cp -rf 7_4_y/board/uwe5621/* "$ROOTFS_DIR/board/uwe5621/"
+          sudo cp -rf 7_4_y/backup/firmware/* "$ROOTFS_DIR/usr/lib/firmware/uwe5621ds/"
+          sudo mkdir -p "$ROOTFS_DIR/home"
+          sudo cp -rf 7_4_y/board/*.sh "$ROOTFS_DIR/home"
+          
+          sudo rm -rf 7_4_y
+          echo "----- /board/uwe5621 内容 -----"
+          ls -1 "$ROOTFS_DIR/board/uwe5621" || true
+                    
           # ---------- 6) 添加.bashrc 让ls有颜色 ----------
           sudo mkdir -p "$ROOTFS_DIR/root"
           sudo cp ${{ github.workspace }}/patch/.bashrc $ROOTFS_DIR/root/.bashrc
