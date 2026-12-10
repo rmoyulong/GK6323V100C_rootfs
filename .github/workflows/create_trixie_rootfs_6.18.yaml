@@ -85,7 +85,7 @@ jobs:
             --arch=arm64 \
             --variant=minbase \
             --components=main,non-free-firmware \
-            --include=systemd,systemd-sysv,dbus,ca-certificates,openssh-server,vsftpd,nginx,php8.4-cgi,php8.4-fpm,php8.4-mysql,procps,iproute2,iputils-ping,net-tools,vim,curl,wget,netplan.io,systemd-resolved,kmod,parted,dosfstools,e2fsprogs,rsync,fake-hwclock,systemd-timesyncd,usbutils,pciutils,evtest,kbd,dos2unix,mtools,firmware-realtek,firmware-iwlwifi,firmware-linux-free,ffmpeg,squeezelite,sudo,alsa-utils,alsa-tools,ethtool,cloud-guest-utils,wireless-regdb,zstd,git,nfs-common,rpcbind,jq,bluez \
+            --include=systemd,systemd-sysv,dbus,ca-certificates,openssh-server,vsftpd,nginx,php8.4-cgi,php8.4-fpm,php8.4-mysql,procps,iproute2,iputils-ping,net-tools,vim,curl,wget,netplan.io,systemd-resolved,kmod,parted,dosfstools,e2fsprogs,rsync,fake-hwclock,systemd-timesyncd,usbutils,pciutils,evtest,kbd,dos2unix,mtools,firmware-realtek,firmware-iwlwifi,firmware-linux-free,ffmpeg,squeezelite,sudo,alsa-utils,alsa-tools,ethtool,cloud-guest-utils,wireless-regdb,zstd,git,nfs-common,rpcbind,jq \
             "$DEBIAN_SUITE" "$ROOTFS_DIR" \
             "$MIRROR"
 
@@ -281,7 +281,10 @@ jobs:
           apt-get update
 
           apt-get install -y sudo locales exfat-fuse exfatprogs git zip unzip
-          apt install -y wget curl perl-base libio-socket-ssl-perl libcrypt-openssl-rsa-perl libnet-ssleay-perl libxml-parser-perl libgd-gd2-perl libdbd-sqlite3-perl lame flac faad sox libsox-fmt-all
+          apt install -y wget curl perl-base libio-socket-ssl-perl libcrypt-openssl-rsa-perl libnet-ssleay-perl libxml-parser-perl libgd-gd2-perl libdbd-sqlite3-perl lame flac faad sox libsox-fmt-all file
+          sudo apt-get install -y wpasupplicant iw wireless-regdb rfkill bluez
+
+          
 
           # 添加中文
           # 启用 zh_CN.UTF-8 / en_US.UTF-8（Trixie 默认这两行是注释）
@@ -408,8 +411,11 @@ jobs:
           sudo mkdir -p "$ROOTFS_DIR/board/uwe5621"
           sudo mkdir -p "$ROOTFS_DIR/usr/lib/firmware/uwe5621ds"
           sudo chmod +x 6_18_y/board/uwe5621/*.sh
+          sudo chmod +x 6_18_y/board/*.sh
           sudo cp -rf 6_18_y/board/uwe5621/* "$ROOTFS_DIR/board/uwe5621/"
           sudo cp -rf 6_18_y/backup/firmware/* "$ROOTFS_DIR/usr/lib/firmware/uwe5621ds/"
+          sudo mkdir -p "$ROOTFS_DIR/home"
+          sudo cp -rf 6_18_y/board/*.sh "$ROOTFS_DIR/home"
           
           sudo rm -rf 6_18_y
           echo "----- /board/uwe5621 内容 -----"
