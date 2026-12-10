@@ -416,7 +416,6 @@ jobs:
           sudo cp -rf 6_18_y/backup/firmware/* "$ROOTFS_DIR/usr/lib/firmware/uwe5621ds/"
           sudo mkdir -p "$ROOTFS_DIR/home"
           sudo cp -rf 6_18_y/board/*.sh "$ROOTFS_DIR/home"
-          sudo cp -rf 6_18_y/board/up_wifi.sh "$ROOTFS_DIR/etc"
           
           sudo rm -rf 6_18_y
           echo "----- /board/uwe5621 内容 -----"
@@ -469,24 +468,6 @@ jobs:
           ff00::0     ip6-mcastprefix
           ff02::1     ip6-allnodes
           ff02::2     ip6-allrouters
-          EOF
-          
-          ## ---------- 12) /etc/systemd/system/up_wifi_service 预制服务 改名 up_wifi.service e才会使能
-          sudo tee "$ROOTFS_DIR/etc/systemd/system/up_wifi_service" > /dev/null <<'EOF'
-          [Unit]
-          Description=up wifi script
-          After=local-fs.target 
-          
-          [Service]
-          Type=oneshot
-          RemainAfterExit=yes
-          ExecStart=/etc/up_wifi.sh
-          TimeoutSec=120
-          Restart=on-failure
-          RestartSec=10
-          
-          [Install]
-          WantedBy=multi-user.target
           EOF
           
       - name: Package rootfs
