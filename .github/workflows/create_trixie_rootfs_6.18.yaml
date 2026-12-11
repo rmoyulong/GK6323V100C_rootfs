@@ -1,4 +1,4 @@
-name: 编译trixie RootFS(Debian+Netplan+SSH/FTP/Nginx/PHP8/LMS)-6.18版本
+name: 编译GK6323V100C RootFS(Debian+Netplan+SSH/FTP/Nginx/PHP8/LMS)-6.18版本
 
 on:
   workflow_dispatch:
