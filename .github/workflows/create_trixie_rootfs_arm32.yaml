@@ -1,4 +1,4 @@
-name: 编译trixie RootFS-arm32(Debian+Netplan+SSH/FTP/Nginx/PHP8/LMS)-hi3798mv100
+name: 编译hi3798mv100 RootFS-arm32(Debian+Netplan+SSH/FTP/Nginx/PHP8/LMS)
 
 on:
   workflow_dispatch:
