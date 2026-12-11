@@ -1,4 +1,4 @@
-编译GK6323V100C RootFS(Debian+Netplan+SSH/FTP/Nginx/PHP8/LMS)-7.4版本
+name: 编译GK6323V100C RootFS(Debian+Netplan+SSH/FTP/Nginx/PHP8/LMS)-7.4版本
 
 on:
   workflow_dispatch:
