@@ -47,6 +47,17 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y debootstrap debian-archive-keyring gnupg dirmngr
 
+      - name: 读取linux基线信息
+        run: |
+          sudo apt install curl -y
+          KERNEL_VERSION=$(sudo curl -fsSL "https://github.com/rmoyulong/linux-6.18.y/raw/refs/heads/main/Makefile" \
+          | awk -F' = ' '/^VERSION =/{v=$2} /^PATCHLEVEL =/{p=$2} /^SUBLEVEL =/{s=$2} END{print v"."p"."s}')
+          
+          echo "=== 本次采用的基线 ==="
+          echo "$KERNEL_VERSION"   # 输出 6.18.xx
+          echo "KERNEL_VERSION=$KERNEL_VERSION" >> "$GITHUB_ENV"
+
+          
       - name: Update debian-archive-keyring for trixie
         run: |
           set -euo pipefail
