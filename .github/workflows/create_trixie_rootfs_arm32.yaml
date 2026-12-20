@@ -22,8 +22,8 @@ env:
   # arm32 目标架构
   TARGET_ARCH: armhf
   # 与补丁库 baseline 逐字一致（若你有 arm32 专用补丁库，替换下面两项）
-  KERNEL_VERSION: 7.4-rc4
-  PATCHES_BASE_SHA: a4d7daea71be591034445c17d4d81132a1785a12
+  KERNEL_VERSION: 7.4-rc7
+  PATCHES_BASE_SHA: 0c2bc7e77f8a46125d6da37a048612fe7dd4be24
   PATCHES_REPO: https://github.com/rmoyulong/histb-mainline_patches
 
 jobs:

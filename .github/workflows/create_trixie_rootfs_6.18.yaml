@@ -19,7 +19,7 @@ env:
   MIRROR: http://ftp.cn.debian.org/debian/
   ROOTFS_DIR: ${{ github.workspace }}/rootfs
   OUT_DIR: ${{ github.workspace }}/out
-  KERNEL_VERSION: 6.18.67
+  KERNEL_VERSION: 6.18.68
   # 与补丁库 baseline 逐字一致
   PATCHES_BASE_SHA: a4d7daea71be591034445c17d4d81132a1785a12
   # 补丁仓库
@@ -550,7 +550,7 @@ jobs:
 
             **🧊 固件信息**
             - ➦ 💻 固件平台：arm64-linux GK6323V100C（四核 64 位 ARM Cortex-A55）
-            - ➦ 🚀 内核版本：${{ env.PATCHES_KERNEL_VERSION }}（配合 kernel-image 发布使用）
+            - ➦ 🚀 内核版本：${{ env.KERNEL_VERSION }}（配合 kernel-image 发布使用）
             - ➦ 📦 软件包：openssh-server / vsftpd / nginx / php8.4-cgi / php8.4-fpm / LMS / nfs-common
             - ➦ 🎵 音频：squeezelite 默认 hw:1,0 若播放中断请改用 plughw:1,0 注：请使用 USB 声卡
             - ➦ 📁 挂载：已预置 /etc/fstab 通过 NFS v3 挂载 NAS 音乐目录到 /mnt/NAS，首次开机会自动 mount -a
