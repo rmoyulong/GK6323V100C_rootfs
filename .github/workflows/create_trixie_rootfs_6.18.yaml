@@ -56,7 +56,6 @@ jobs:
           echo "=== 本次采用的基线 ==="
           echo "$KERNEL_VERSION"   # 输出 6.18.xx
           echo "KERNEL_VERSION=$KERNEL_VERSION" >> "$GITHUB_ENV"
-
           
       - name: Update debian-archive-keyring for trixie
         run: |
